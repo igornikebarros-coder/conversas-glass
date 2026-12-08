@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/fundo" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:src="@drawable/wg_bg_preto" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
+        <LinearLayout android:id="@+id/cabecalho" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingBottom="6dp">
+            <TextView android:id="@+id/titulo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Conversas" android:textSize="16sp" android:textStyle="bold" android:textColor="#FFFFFF" />
+            <TextView android:id="@+id/total" android:layout_width="wrap_content" android:layout_height="22dp" android:minWidth="30dp"
+                android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:textSize="12sp" android:textStyle="bold"
+                android:background="@drawable/wg_badge_preto" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <ListView android:id="@+id/lista" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:divider="@null" android:dividerHeight="6dp" android:scrollbars="none" />
+            <TextView android:id="@+id/vazio" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+                android:text="Nenhuma conversa ainda" android:textColor="#B3FFFFFF" android:textSize="13sp" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

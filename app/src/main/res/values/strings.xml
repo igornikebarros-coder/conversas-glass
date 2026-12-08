@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Conversas Glass</string>
+    <string name="w_contato">Contato</string>
+    <string name="w_contato_desc">Uma conversa: foto, última mensagem e pendentes</string>
+    <string name="w_lista">Lista de conversas</string>
+    <string name="w_lista_desc">Suas conversas recentes de todos os apps</string>
+    <string name="w_carrossel">Carrossel de conversas</string>
+    <string name="w_carrossel_desc">Deslize entre as conversas recentes</string>
+    <string name="servico">Leitor de conversas</string>
+</resources>

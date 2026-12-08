@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <application android:label="Zap Teste" android:icon="@android:drawable/sym_action_chat">
+        <receiver android:name=".Poster" android:exported="true">
+            <intent-filter>
+                <action android:name="com.igor.teste.POST" />
+                <action android:name="com.igor.teste.CANCEL" />
+            </intent-filter>
+        </receiver>
+        <activity android:name=".Host" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" />
+    </application>
+</manifest>

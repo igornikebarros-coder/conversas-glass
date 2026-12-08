@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/item"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center_vertical" android:padding="8dp" android:background="@drawable/wg_in_preto">
+    <FrameLayout android:layout_width="44dp" android:layout_height="44dp">
+        <ImageView android:id="@+id/avatar" android:layout_width="40dp" android:layout_height="40dp" />
+        <ImageView android:id="@+id/appIcone" android:layout_width="17dp" android:layout_height="17dp" android:layout_gravity="bottom|end" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:layout_marginStart="8dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/nome" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textStyle="bold" android:textColor="#FFFFFF" />
+            <TextView android:id="@+id/hora" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="6dp" android:textSize="11sp" android:textColor="#B3FFFFFF" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/texto" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:maxLines="1" android:ellipsize="end" android:textSize="13sp" android:textColor="#B3FFFFFF" />
+            <TextView android:id="@+id/badge" android:layout_width="wrap_content" android:layout_height="20dp" android:minWidth="22dp"
+                android:layout_marginStart="6dp" android:gravity="center" android:paddingStart="6dp" android:paddingEnd="6dp"
+                android:textSize="11sp" android:textStyle="bold" android:background="@drawable/wg_badge_preto" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
