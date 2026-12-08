@@ -10,8 +10,11 @@ class AbrirActivity : Activity() {
         Store.init(this)
         val key = intent.getStringExtra("key")
         val acao = intent.getStringExtra("acao") ?: intent.action
+        val wid = intent.getIntExtra("wid", -1)
         runCatching {
-            if (key != null) { if (acao == "ligar") Store.ligar(this, key) else Store.abrir(this, key) }
+            if (key != null) {
+                if (acao == "ligar") Store.ligar(this, key, wid) else Store.abrirWidget(this, key, wid)
+            }
         }
         finish()
     }

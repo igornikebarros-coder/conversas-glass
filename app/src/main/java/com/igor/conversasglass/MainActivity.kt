@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,7 +51,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Tela { LISTA, TEMAS, APPS }
+internal enum class Tela { LISTA, TEMAS, APPS, CONTATOS }
 
 @Composable
 private fun App() {
@@ -71,9 +72,10 @@ private fun App() {
         FundoGlass(t) {
             Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 16.dp)) {
                 when (tela) {
-                    Tela.LISTA -> Lista(t, permitido, { tela = Tela.TEMAS }, { tela = Tela.APPS })
+                    Tela.LISTA -> Lista(t, permitido, { tela = Tela.TEMAS }, { tela = Tela.APPS }, { tela = Tela.CONTATOS })
                     Tela.TEMAS -> Temas(t) { tela = Tela.LISTA }
-                    Tela.APPS -> Apps(t) { tela = Tela.LISTA }
+                    Tela.APPS -> TelaApps(t) { tela = Tela.LISTA }
+                    Tela.CONTATOS -> TelaContatos(t) { tela = Tela.LISTA }
                 }
             }
         }
@@ -81,7 +83,7 @@ private fun App() {
 }
 
 @Composable
-private fun Cabecalho(t: Tema, titulo: String, sub: String?, voltar: (() -> Unit)?, acoes: @Composable RowScope.() -> Unit = {}) {
+internal fun Cabecalho(t: Tema, titulo: String, sub: String?, voltar: (() -> Unit)?, acoes: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         if (voltar != null) {
             BotaoGlass(t, { voltar() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar", tint = cor(t.texto)) }
@@ -99,35 +101,46 @@ private fun Cabecalho(t: Tema, titulo: String, sub: String?, voltar: (() -> Unit
 private fun BotaoGlass(t: Tema, onClick: () -> Unit, content: @Composable () -> Unit) {
     Box(
         Modifier.size(44.dp).clip(CircleShape).background(cor(t.botao))
-            .border(1.dp, Color.White.copy(alpha = if (t.claro) 0.9f else 0.3f), CircleShape).clickable { onClick() },
+            .border(1.dp, Color.White.copy(alpha = if (t.claro) 0.9f else if (t.id == "pretoborda") 0.4f else 0.3f), CircleShape).clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) { content() }
 }
 
 @Composable
-private fun Lista(t: Tema, permitido: Boolean, temas: () -> Unit, apps: () -> Unit) {
+private fun Lista(t: Tema, permitido: Boolean, temas: () -> Unit, apps: () -> Unit, contatos: () -> Unit) {
     val ctx = LocalContext.current
     val todas by Store.conversas.collectAsState()
-    val excl by Store.excluidos.collectAsState()
-    val lista = todas.filter { it.pkg !in excl }
+    Store.revisao.collectAsState().value
+    val lista = todas.filter { Store.appPermitido(it.pkg) && (!Store.contatosSoSel.value || Contatos.casaFiltro(it, Store.contatosSel.value)) }
     val pend = lista.sumOf { it.pendentes }
     var confirmar by remember { mutableStateOf<Conversa?>(null) }
     var limpar by remember { mutableStateOf(false) }
     Cabecalho(t, "Conversas", if (pend > 0) "$pend ${if (pend == 1) "mensagem pendente" else "mensagens pendentes"}" else "Tudo em dia", null) {
-        BotaoGlass(t, apps) { Icon(Icons.Filled.Apps, "Apps", tint = cor(t.texto)) }
-        Spacer(Modifier.width(8.dp))
         BotaoGlass(t, temas) { Icon(Icons.Filled.Palette, "Temas", tint = cor(t.texto)) }
-        if (lista.isNotEmpty()) {
+        if (todas.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
             BotaoGlass(t, { limpar = true }) { Icon(Icons.Filled.DeleteSweep, "Limpar", tint = cor(t.texto)) }
         }
     }
+    val nApps = if (Store.appsTodos.value) "todos" else "${Store.appsSel.value.size}"
+    val nCont = if (!Store.contatosSoSel.value) "todos" else "${Store.contatosSel.value.size}"
+    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ChipFiltro(t, Icons.Filled.Apps, "Apps: $nApps", Modifier.weight(1f), apps)
+        ChipFiltro(t, Icons.Filled.Person, "Contatos: $nCont", Modifier.weight(1f), contatos)
+    }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-        if (!permitido) item { Onboarding(t) }
+        if (!permitido) item { Onboarding(t, apps, contatos) }
         if (permitido && lista.isEmpty()) item {
+            val filtrado = todas.isNotEmpty()
             Glass(t, Modifier.fillMaxWidth()) {
-                Text("Nenhuma conversa ainda.\nAs novas mensagens do WhatsApp, Telegram, Instagram e outros apps aparecerão aqui.",
-                    color = cor(t.sub), modifier = Modifier.padding(20.dp))
+                Column(Modifier.padding(20.dp)) {
+                    Text(if (filtrado) "Nenhuma conversa passa pelos filtros" else "Nenhuma conversa ainda",
+                        color = cor(t.texto), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text(if (filtrado) "Há ${todas.size} conversa(s) salva(s), mas os filtros de apps ou contatos estão escondendo. Toque em \"Apps\" ou \"Contatos\" acima para ajustar."
+                        else "As novas mensagens do WhatsApp, Telegram, Instagram e outros apps aparecerão aqui.\n\nQuer escolher quais apps ou contatos aparecem? Toque em \"Apps\" ou \"Contatos\" acima.",
+                        color = cor(t.sub))
+                }
             }
         }
         items(lista, key = { it.key }) { c -> Cartao(t, c, { Store.abrir(ctx, c.key) }, { confirmar = c }) }
@@ -145,7 +158,7 @@ private fun Lista(t: Tema, permitido: Boolean, temas: () -> Unit, apps: () -> Un
 }
 
 @Composable
-private fun Onboarding(t: Tema) {
+private fun Onboarding(t: Tema, apps: () -> Unit, contatos: () -> Unit) {
     val ctx = LocalContext.current
     Glass(t, Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp)) {
@@ -161,6 +174,26 @@ private fun Onboarding(t: Tema) {
             TextButton({
                 ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")))
             }) { Text("Abrir informações do app", color = cor(t.texto)) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = cor(t.sub).copy(alpha = 0.3f))
+            Text("Passo 2: escolha o que aparece", color = cor(t.texto), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text("Selecione de quais apps e de quais contatos você quer ver as conversas.", color = cor(t.sub), fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(apps) { Text("Escolher apps", color = cor(t.texto)) }
+                OutlinedButton(contatos) { Text("Escolher contatos", color = cor(t.texto)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChipFiltro(t: Tema, icone: androidx.compose.ui.graphics.vector.ImageVector, texto: String, modifier: Modifier, onClick: () -> Unit) {
+    Glass(t, modifier.clip(RoundedCornerShape(22.dp)).clickable { onClick() }, 22.dp) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icone, null, tint = cor(t.texto), modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(texto, color = cor(t.texto), fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
@@ -218,32 +251,3 @@ private fun Temas(t: Tema, voltar: () -> Unit) {
     }
 }
 
-@Composable
-private fun Apps(t: Tema, voltar: () -> Unit) {
-    val ctx = LocalContext.current
-    val todas by Store.conversas.collectAsState()
-    val excl by Store.excluidos.collectAsState()
-    val pkgs = (todas.map { it.pkg } + excl).distinct().sortedBy { Store.appNome(ctx, it).lowercase() }
-    Cabecalho(t, "Apps", "Escolha de quais apps mostrar as conversas", voltar)
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-        if (pkgs.isEmpty()) item {
-            Glass(t, Modifier.fillMaxWidth()) {
-                Text("Os apps aparecem aqui assim que enviarem a primeira mensagem. Por padrão, todos são incluídos.",
-                    color = cor(t.sub), modifier = Modifier.padding(20.dp))
-            }
-        }
-        items(pkgs, key = { it }) { p ->
-            Glass(t, Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppIcone(ctx, p, 36.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(Store.appNome(ctx, p), color = cor(t.texto), fontWeight = FontWeight.SemiBold)
-                        Text("${todas.count { it.pkg == p }} conversas", color = cor(t.sub), fontSize = 12.sp)
-                    }
-                    Switch(p !in excl, { Store.setIncluido(ctx, p, it) })
-                }
-            }
-        }
-    }
-}

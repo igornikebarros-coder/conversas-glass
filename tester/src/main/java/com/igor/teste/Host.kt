@@ -25,9 +25,14 @@ class Host : Activity() {
         }
         val d = resources.displayMetrics.density
         fun add(parent: LinearLayout, cls: String, w: Int, h: Int, ml: Int = 0) {
-            val id = host.allocateAppWidgetId()
             val cn = ComponentName("com.igor.conversasglass", "com.igor.conversasglass.$cls")
-            if (!m.bindAppWidgetIdIfAllowed(id, cn)) return
+            val sp = getSharedPreferences("h", MODE_PRIVATE)
+            var id = sp.getInt(cls, -1)
+            if (id < 0 || m.getAppWidgetInfo(id) == null) {
+                id = host.allocateAppWidgetId()
+                if (!m.bindAppWidgetIdIfAllowed(id, cn)) return
+                sp.edit().putInt(cls, id).apply()
+            }
             val info = m.getAppWidgetInfo(id)
             val v = host.createView(applicationContext, id, info)
             v.updateAppWidgetSize(Bundle(), w, h, w, h)
@@ -42,5 +47,5 @@ class Host : Activity() {
     }
     override fun onStart() { super.onStart(); host.startListening() }
     override fun onStop() { super.onStop(); host.stopListening() }
-    override fun onDestroy() { super.onDestroy(); host.deleteHost() }
+    override fun onDestroy() { super.onDestroy() }
 }

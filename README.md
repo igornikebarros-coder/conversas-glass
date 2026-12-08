@@ -30,3 +30,10 @@ App Android que mostra suas conversas do **WhatsApp e de qualquer outro app de m
 
 ## Compilar
 `./build.sh` (JDK 17 + Android SDK 36). A assinatura vem de `signing.properties` (não versionado).
+
+## v1.0.1
+- **Apps**: botão "Apps: …" na tela inicial e passo 2 do início. Lista todos os apps instalados, com os de mensagens no topo (WhatsApp, WhatsApp Business, Telegram, Instagram, Messenger, Samsung Messages, Google Messages, Signal, Discord), busca e caixa de seleção. "Todos os apps" (padrão, igual à v1.0.0) ou "Somente os apps marcados".
+- **Contatos**: botão "Contatos: …". "Todos os contatos" ou "Somente os selecionados", com a agenda do celular (fotos e números) e as conversas já vistas. A comparação é pelo nome ou pelo número.
+- **Widget Contato**: a configuração também lista os contatos da agenda. Sem mensagem ainda, usa a foto do contato, e o botão de ligar usa o número dele.
+- Telas vazias explicam o que fazer.
+- Novo tema **Preto borda**: preto quase sólido com borda fina clara, sem cor.

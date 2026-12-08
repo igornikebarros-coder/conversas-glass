@@ -17,6 +17,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -37,10 +40,21 @@ class ConfigActivity : ComponentActivity() {
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid))
             finish()
         }
+        fun escolherContato(c: Contato) {
+            Store.setWidgetContato(this, wid, c)
+            escolher(Store.PREFIXO_CONTATO + c.chave)
+        }
         enableEdgeToEdge()
         setContent {
             val t = Temas.porId(Store.tema.collectAsState().value)
             val lista by Store.conversas.collectAsState()
+            var perm by remember { mutableStateOf(Contatos.temPermissao(this)) }
+            val pedir = PedirContatos(t) { Contatos.invalidar(); perm = Contatos.temPermissao(this) }
+            var busca by remember { mutableStateOf("") }
+            val itens = lembrarItensContato()
+            val q = Contatos.normalizar(busca)
+            val contatos = itens.filter { it.contato != null && (q.isEmpty() || Contatos.normalizar(it.nome).contains(q)) }
+            val convs = lista.filter { q.isEmpty() || Contatos.normalizar(it.nome).contains(q) }
             MaterialTheme(colorScheme = if (t.claro) lightColorScheme() else darkColorScheme()) {
                 FundoGlass(t) {
                     LazyColumn(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 16.dp),
@@ -57,11 +71,23 @@ class ConfigActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        if (lista.isEmpty()) item {
-                            Text("Nenhuma conversa salva ainda. Escolha \"Mais recente\" ou volte quando chegar uma mensagem.",
+                        item { CampoBusca(t, busca, "Buscar conversa ou contato", { busca = it }) }
+                        if (convs.isNotEmpty()) {
+                            item { Secao(t, "CONVERSAS") }
+                            items(convs, key = { it.key }) { c -> Cartao(t, c, { escolher(c.key) }) }
+                        }
+                        item { Secao(t, "CONTATOS DA AGENDA") }
+                        if (!perm) item {
+                            Aviso(t, "Permita o acesso aos contatos para escolher alguém da agenda, mesmo antes de chegar mensagem.",
+                                "Permitir contatos", pedir)
+                        } else if (contatos.isEmpty()) item {
+                            Aviso(t, if (busca.isEmpty()) "Nenhum contato na agenda." else "Nenhum contato com \"$busca\".")
+                        }
+                        items(contatos, key = { it.chave }) { it -> LinhaContato(t, it, false, false) { escolherContato(it.contato!!) } }
+                        if (convs.isEmpty() && busca.isEmpty()) item {
+                            Text("Nenhuma conversa salva ainda. Escolha \"Mais recente\" ou um contato da agenda.",
                                 color = cor(t.sub), modifier = Modifier.padding(8.dp))
                         }
-                        items(lista, key = { it.key }) { c -> Cartao(t, c, { escolher(c.key) }) }
                     }
                 }
             }

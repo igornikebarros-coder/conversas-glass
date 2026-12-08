@@ -42,9 +42,13 @@ fun Glass(t: Tema, modifier: Modifier = Modifier, raio: Dp = 24.dp, content: @Co
     val shape: Shape = RoundedCornerShape(raio)
     Box(
         modifier.clip(shape)
-            .background(Brush.linearGradient(listOf(cor(t.bgA).copy(alpha = cor(t.bgA).alpha * 0.85f), cor(t.bgB).copy(alpha = cor(t.bgB).alpha * 0.8f))))
+            .background(
+                if (t.id == "pretoborda") Brush.verticalGradient(listOf(cor(t.bgA), cor(t.bgB)))
+                else Brush.linearGradient(listOf(cor(t.bgA).copy(alpha = cor(t.bgA).alpha * 0.85f), cor(t.bgB).copy(alpha = cor(t.bgB).alpha * 0.8f)))
+            )
             .background(Brush.verticalGradient(0f to cor(t.brilho), 0.45f to Color.Transparent))
-            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = if (t.claro) 0.95f else 0.45f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = if (t.claro) 0.6f else 0.22f))), shape),
+            .border(1.dp, if (t.id == "pretoborda") Brush.verticalGradient(listOf(Color(0xB3E6E6E6), Color(0x4DCCCCCC), Color(0x33BFBFBF)))
+                else Brush.linearGradient(listOf(Color.White.copy(alpha = if (t.claro) 0.95f else 0.45f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = if (t.claro) 0.6f else 0.22f))), shape),
         content = content,
     )
 }

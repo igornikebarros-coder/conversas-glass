@@ -49,6 +49,8 @@ class Ouvinte : NotificationListenerService() {
     /** Retorna a chave da conversa, se for uma notificação de mensagem. */
     private fun tratar(sbn: StatusBarNotification): String? {
         if (!valida(sbn)) return null
+        Store.init(this)
+        if (!Store.appPermitido(sbn.packageName)) return null
         val n = sbn.notification
         val key = chave(sbn) ?: return null
         val ex = n.extras

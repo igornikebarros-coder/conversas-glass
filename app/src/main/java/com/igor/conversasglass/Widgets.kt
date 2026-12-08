@@ -24,7 +24,7 @@ object Widgets {
 
     private fun piAbrir(ctx: Context, wid: Int, acao: String, key: String?): PendingIntent {
         val i = Intent(ctx, AbrirActivity::class.java).setAction(acao)
-            .setData(Uri.parse("conversas://w/$wid/$acao")).putExtra("key", key)
+            .setData(Uri.parse("conversas://w/$wid/$acao")).putExtra("key", key).putExtra("wid", wid)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         return PendingIntent.getActivity(ctx, 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
@@ -62,7 +62,7 @@ object Widgets {
         }
         rv.setTextViewText(R.id.nome, c.nome)
         rv.setTextViewText(R.id.texto, Store.linha(c))
-        rv.setTextViewText(R.id.hora, Store.hora(c.hora))
+        rv.setTextViewText(R.id.hora, if (c.hora > 0) Store.hora(c.hora) else "")
         rv.setViewVisibility(R.id.badge, if (c.pendentes > 0) View.VISIBLE else View.GONE)
         rv.setTextViewText(R.id.badge, "+${c.pendentes}")
         val ic = Store.appIcone(ctx, c.pkg)
@@ -112,7 +112,7 @@ object Widgets {
             it.setImageViewBitmap(R.id.avatar, Store.avatarRedondo(ctx, c, 96))
             Store.appIcone(ctx, c.pkg)?.let { b2 -> it.setImageViewBitmap(R.id.appIcone, b2) }
             it.setTextViewText(R.id.nome, c.nome); it.setTextColor(R.id.nome, t.texto.toInt())
-            it.setTextViewText(R.id.hora, Store.hora(c.hora)); it.setTextColor(R.id.hora, t.sub.toInt())
+            it.setTextViewText(R.id.hora, if (c.hora > 0) Store.hora(c.hora) else ""); it.setTextColor(R.id.hora, t.sub.toInt())
             it.setTextViewText(R.id.texto, Store.linha(c)); it.setTextColor(R.id.texto, t.sub.toInt())
             it.setViewVisibility(R.id.badge, if (c.pendentes > 0) View.VISIBLE else View.GONE)
             it.setTextViewText(R.id.badge, "${c.pendentes}")
@@ -122,6 +122,7 @@ object Widgets {
         }
         rv.setRemoteAdapter(R.id.lista, b.build())
         rv.setEmptyView(R.id.lista, R.id.vazio)
+        rv.setTextViewText(R.id.vazio, Store.vazioTexto(ctx) + ". Toque aqui para abrir o app.")
         rv.setPendingIntentTemplate(R.id.lista, piModelo(ctx, wid))
         return rv
     }
@@ -134,6 +135,7 @@ object Widgets {
         rv.setInt(R.id.vazio, "setBackgroundResource", WRes.bg(t.id))
         rv.setTextColor(R.id.vazio, t.sub.toInt())
         rv.setOnClickPendingIntent(R.id.vazio, piApp(ctx))
+        rv.setTextViewText(R.id.vazio, Store.vazioTexto(ctx))
         val b = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1)
         v.forEach { c ->
             val it = RemoteViews(ctx.packageName, R.layout.w_pilha_item)
@@ -141,7 +143,7 @@ object Widgets {
             it.setImageViewBitmap(R.id.avatar, Store.avatarRedondo(ctx, c, 96))
             it.setTextViewText(R.id.nome, c.nome); it.setTextColor(R.id.nome, t.texto.toInt())
             it.setTextViewText(R.id.texto, Store.linha(c)); it.setTextColor(R.id.texto, t.texto.toInt())
-            it.setTextViewText(R.id.hora, Store.hora(c.hora)); it.setTextColor(R.id.hora, t.sub.toInt())
+            it.setTextViewText(R.id.hora, if (c.hora > 0) Store.hora(c.hora) else ""); it.setTextColor(R.id.hora, t.sub.toInt())
             Store.appIcone(ctx, c.pkg)?.let { b2 -> it.setImageViewBitmap(R.id.appIcone, b2) }
             it.setViewVisibility(R.id.badge, if (c.pendentes > 0) View.VISIBLE else View.GONE)
             it.setTextViewText(R.id.badge, "+${c.pendentes}")
